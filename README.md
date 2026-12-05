@@ -37,9 +37,9 @@ In `%LOCALAPPDATA%\hermes\config.yaml`, under `mcp_servers:`:
 
 ```yaml
   chemdraw-bridge:
-    command: C:\Users\oscar\chemdraw-bridge\.venv\Scripts\python.exe
+    command: C:\Users\oscar\Documents\Connecteurs\chemdraw-bridge\.venv\Scripts\python.exe
     args:
-      - C:\Users\oscar\chemdraw-bridge\server.py
+      - C:\Users\oscar\Documents\Connecteurs\chemdraw-bridge\server.py
     env:
       CHEMDRAW_DIR: C:\Program Files\RevvitySignalsSoftware\ChemDrawApplications_x64
     timeout: 120

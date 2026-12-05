@@ -1215,7 +1215,7 @@ async def chemdraw_clear(confirm: bool = False) -> dict:
 @mcp.tool()
 async def chemdraw_export(filename: str, overwrite: bool = False) -> dict:
     """Save a copy of the active document's content into the bridge's exports folder
-    (C:\\Users\\oscar\\chemdraw-bridge\\exports). The extension picks the format: .cdxml, .cdx, .mol,
+    (C:\\Users\\oscar\\Documents\\Connecteurs\\chemdraw-bridge\\exports). The extension picks the format: .cdxml, .cdx, .mol,
     .smi, .png, .gif, .svg. Only the file name is used (no other folder). Does not overwrite unless
     overwrite=true. The ChemDraw document itself is not saved or renamed."""
     return await _run(_export, filename, overwrite)
