@@ -30,6 +30,7 @@ from typing import Any, Literal
 import pythoncom
 import pywintypes
 import win32com.client
+import win32com.client.dynamic
 import win32con
 import win32gui
 from mcp.server.mcpserver import Image, MCPServer
@@ -85,7 +86,11 @@ def _cs():
 
 def _app():
     try:
-        return win32com.client.GetActiveObject(PROGID)
+        ob = pythoncom.GetActiveObject(pywintypes.IID(PROGID)).QueryInterface(pythoncom.IID_IDispatch)
+        # Late binding on purpose: if a makepy/gen_py cache exists for ChemDraw's type library (it does on some
+        # PCs), win32com.client.GetActiveObject returns typed wrappers whose interfaces lack members the
+        # object really has (e.g. Document.Name). dynamic.Dispatch resolves every name at call time instead.
+        return win32com.client.dynamic.Dispatch(ob)
     except pywintypes.com_error:
         raise BridgeError("ChemDraw is not open (no running ChemDraw_x64.Application). "
                           "Ask the user to open ChemDraw, then retry.") from None
