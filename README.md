@@ -112,3 +112,6 @@ makes ChemDraw treat the drawing as a reaction.
 
 Environment variables: `CHEMDRAW_DIR` (install folder), `CHEMDRAW_PROGID` (default `ChemDraw_x64.Application`),
 `CHEMDRAW_EXPORTS`, `CHEMDRAW_TIMEOUT` (seconds, default 60).
+`CHEMDRAW_READ_ROOTS`: folders that `chemdraw_read_file` and `chemdraw_reagent_table(path=...)` may read,
+separated by `;` (default: your user folder, e.g. `C:\Users\YOU`). Network (UNC `\\server\share`) paths are
+always refused, and symlinks/junctions are resolved before the check. `CHEMDRAW_MAX_FILE_MB` (default 20).
