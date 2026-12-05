@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE CDXML SYSTEM "http://www.cambridgesoft.com/xml/cdxml.dtd" >
+<CDXML BondLength="14.4" LabelFont="3" LabelSize="10" LabelFace="96" CaptionFont="3" CaptionSize="10">
+<fonttable><font id="3" charset="iso-8859-1" name="Arial"/></fonttable>
+<page id="1">
+<fragment id="10">
+ <n id="11" p="100 150" NodeType="GenericNickname" GenericNickname="R"><t p="96.4 153.6" LabelJustification="Right"><s font="3" size="10" face="96">R</s></t></n>
+ <n id="12" p="112.47 142.8"/>
+ <n id="13" p="112.47 128.4" Element="8" NumHydrogens="0"><t p="108.9 132"><s font="3" size="10" face="96">O</s></t></n>
+ <n id="14" p="124.94 150" Element="8" NumHydrogens="1"><t p="121.4 153.6" LabelJustification="Left"><s font="3" size="10" face="96">OH</s></t></n>
+ <b id="15" B="11" E="12"/>
+ <b id="16" B="12" E="13" Order="2"/>
+ <b id="17" B="12" E="14"/>
+</fragment>
+<t id="18" p="146 153.6"><s font="3" size="12" face="0">+</s></t>
+<fragment id="20">
+ <n id="21" p="165 150" NodeType="GenericNickname" GenericNickname="R'"><t p="161.4 153.6" LabelJustification="Right"><s font="3" size="10" face="96">R'</s></t></n>
+ <n id="22" p="177.47 142.8" Element="8" NumHydrogens="1"><t p="173.9 146.4" LabelJustification="Left"><s font="3" size="10" face="96">OH</s></t></n>
+ <b id="23" B="21" E="22"/>
+</fragment>
+<arrow id="30" BoundingBox="200 141 260 149" Head3D="260 145 0" Tail3D="200 145 0" ArrowheadHead="Full" ArrowheadType="Solid" HeadSize="1000" ArrowheadCenterSize="875" ArrowheadWidth="250"/>
+<t id="31" p="209 137"><s font="3" size="10" face="0">H</s><s font="3" size="10" face="64">+</s><s font="3" size="10" face="0"> (cat.)</s></t>
+<t id="32" p="214 162"><s font="3" size="10" face="0">reflux</s></t>
+<fragment id="40">
+ <n id="41" p="275 150" NodeType="GenericNickname" GenericNickname="R"><t p="271.4 153.6" LabelJustification="Right"><s font="3" size="10" face="96">R</s></t></n>
+ <n id="42" p="287.47 142.8"/>
+ <n id="43" p="287.47 128.4" Element="8" NumHydrogens="0"><t p="283.9 132"><s font="3" size="10" face="96">O</s></t></n>
+ <n id="44" p="299.94 150" Element="8" NumHydrogens="0"><t p="296.4 153.6"><s font="3" size="10" face="96">O</s></t></n>
+ <n id="45" p="312.41 142.8" NodeType="GenericNickname" GenericNickname="R'"><t p="308.8 146.4" LabelJustification="Left"><s font="3" size="10" face="96">R'</s></t></n>
+ <b id="46" B="41" E="42"/>
+ <b id="47" B="42" E="43" Order="2"/>
+ <b id="48" B="42" E="44"/>
+ <b id="49" B="44" E="45"/>
+</fragment>
+<t id="50" p="330 153.6"><s font="3" size="12" face="0">+</s></t>
+<fragment id="60">
+ <n id="61" p="350 150" Element="8" NumHydrogens="2"><t p="346.4 153.6" LabelJustification="Left"><s font="3" size="10" face="96">H2O</s></t></n>
+</fragment>
+<scheme id="70"><step id="71" ReactionStepReactants="10 20" ReactionStepProducts="40 60" ReactionStepArrows="30" ReactionStepObjectsAboveArrow="31" ReactionStepObjectsBelowArrow="32"/></scheme>
+</page>
+</CDXML>

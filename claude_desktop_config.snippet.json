@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "chemdraw-bridge": {
+      "command": "C:\\Users\\oscar\\chemdraw-bridge\\.venv\\Scripts\\python.exe",
+      "args": ["C:\\Users\\oscar\\chemdraw-bridge\\server.py"],
+      "env": {
+        "CHEMDRAW_DIR": "C:\\Program Files\\RevvitySignalsSoftware\\ChemDrawApplications_x64"
+      }
+    }
+  }
+}
