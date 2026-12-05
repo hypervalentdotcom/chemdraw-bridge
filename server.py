@@ -40,6 +40,9 @@ CHEMDRAW_DIR = Path(os.environ.get(
 PROGID = os.environ.get("CHEMDRAW_PROGID", "ChemDraw_x64.Application")
 EXPORTS = Path(os.environ.get("CHEMDRAW_EXPORTS", str(HERE / "exports")))
 TIMEOUT_S = float(os.environ.get("CHEMDRAW_TIMEOUT", "60"))
+# Folders chemdraw_read_file / reagent_table(path=...) may read (os.pathsep-separated); default: the user's home.
+READ_ROOTS_ENV = os.environ.get("CHEMDRAW_READ_ROOTS", "")
+MAX_FILE_BYTES = int(float(os.environ.get("CHEMDRAW_MAX_FILE_MB", "20")) * 1024 * 1024)
 APPEND_GAP = 30.0  # points between the existing drawing and an appended one
 
 ELEMENTS = set("""H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge
@@ -650,7 +653,7 @@ def _reaction_species(reaction_index: int | None, reaction_smiles: str | None, p
               "products": [_analyze(s) for s in p.split(".") if s], "conditions_text": []}
     else:
         if path:
-            parsed = _parse_reactions(_file_cdxml(Path(path))[0])
+            parsed = _parse_reactions(_file_cdxml(_expand(path))[0])
             src = path
         else:
             doc = _doc()
@@ -1027,11 +1030,49 @@ def _run_chemnmr(app, doc, before, target: str, nucleus: str) -> str:
 
 # ---------------- read files from disk ----------------
 
+def _is_network(s: str) -> bool:
+    """UNC (\\\\server\\share), device (\\\\?\\, \\\\.\\) or URL-like paths. Touching a UNC path makes Windows
+    authenticate to that server (NTLM hash leak), so these are refused before any filesystem call."""
+    t = s.strip().replace("/", "\\")
+    return t.startswith("\\\\") or "://" in s
+
+
+def _read_roots() -> list[Path]:
+    raw = [r.strip() for r in READ_ROOTS_ENV.split(os.pathsep) if r.strip()] or [str(Path.home())]
+    return [Path(os.path.expandvars(os.path.expanduser(r))).resolve() for r in raw]
+
+
+def _expand(path: str) -> Path:
+    s = os.path.expandvars(os.path.expanduser(str(path)))
+    if _is_network(str(path)) or _is_network(s):
+        raise BridgeError("network (UNC) and device paths are refused: copy the file to a local folder first")
+    return Path(s)
+
+
+def _allowed(p: Path) -> Path:
+    """Resolved path, if it lies inside one of the read roots (symlinks/junctions resolved first)."""
+    rp = p.resolve()
+    if _is_network(str(rp)):
+        raise BridgeError(f"{p} resolves to a network location: refused")
+    roots = _read_roots()
+    if not any(rp == r or rp.is_relative_to(r) for r in roots):
+        raise BridgeError(f"{p} is outside the folders the bridge may read ({'; '.join(map(str, roots))}); "
+                          "the user can add folders with the CHEMDRAW_READ_ROOTS environment variable")
+    return rp
+
+
 def _file_cdxml(path: Path) -> tuple[str, str]:
     """(CDXML text, how) of a .cdxml or .cdx file, read-only. Never opens the file as a ChemDraw document."""
+    path = _allowed(_expand(str(path)))
     if not path.is_file():
         raise BridgeError(f"no such file: {path}")
     ext = path.suffix.lower()
+    if ext not in (".cdx", ".cdxml"):
+        raise BridgeError(f"{path.name}: only .cdx and .cdxml are supported")
+    size = path.stat().st_size
+    if size > MAX_FILE_BYTES:
+        raise BridgeError(f"{path.name}: {size / 1e6:.1f} MB, above the {MAX_FILE_BYTES / 1e6:.0f} MB limit "
+                          "(CHEMDRAW_MAX_FILE_MB)")
     raw = path.read_bytes()
     if ext == ".cdxml":
         return raw.decode("utf-8", errors="replace"), "cdxml read directly"
@@ -1078,7 +1119,11 @@ def _read_one(path: Path, include_cdxml: bool) -> dict:
 
 
 def _read_files(path: str, pattern: str, include_cdxml: bool, include_image: bool, max_files: int):
-    p = Path(os.path.expandvars(os.path.expanduser(path)))
+    p = _expand(path)
+    if pattern and (_is_network(pattern) or ".." in pattern.replace("\\", "/").split("/")
+                    or Path(pattern).is_absolute() or Path(pattern).drive):
+        raise BridgeError("pattern must be relative to `path`, without '..'")
+    _allowed(p if not any(ch in p.name for ch in "*?[") else p.parent)
     if p.is_dir():
         files = sorted(f for f in p.glob(pattern or "*.cdx*") if f.is_file() and f.suffix.lower() in (".cdx", ".cdxml"))
     elif any(ch in p.name for ch in "*?["):
@@ -1283,7 +1328,8 @@ async def chemdraw_read_file(path: str, pattern: str = "*.cdx*", include_image: 
     (reactants, above/below arrow, products, each with SMILES, formula, MW, exact mass, name; R/R' kept
     apart and without mass), molecules outside reactions, and a SMILES summary. .cdxml is parsed directly;
     .cdx is converted by ChemDraw in a scratch document closed unsaved (or by ChemScript if ChemDraw is
-    closed). include_image=true adds a PNG per file (needs ChemDraw open). Nothing is ever saved."""
+    closed). include_image=true adds a PNG per file (needs ChemDraw open). Nothing is ever saved.
+    Only local files inside the user's home folder (or CHEMDRAW_READ_ROOTS) are read; network paths are refused."""
     try:
         data, images = await _call(_read_files, path, pattern, include_cdxml, include_image, max(1, int(max_files)))
     except Exception as e:  # noqa: BLE001
