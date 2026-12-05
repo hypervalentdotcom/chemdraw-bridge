@@ -1,7 +1,7 @@
 # chemdraw-bridge
 
 MCP server (stdio, Python) that lets Claude read and draw in the ChemDraw window open on this PC
-(Revvity ChemDraw Professional 26.1). Sister of `C:\Users\oscar\mnova-bridge`.
+(Revvity ChemDraw Professional 26.1). Sister of [mnova-bridge](https://github.com/hypervalentdotcom/mnova-bridge).
 
 - ChemDraw is driven over COM: `GetActiveObject("ChemDraw_x64.Application")` → `ActiveDocument.Objects`
   (or `ActiveDocument.Selection.Objects`), whose `Data(mime)` property reads and writes SMILES, CDXML,
@@ -37,9 +37,9 @@ In `%LOCALAPPDATA%\hermes\config.yaml`, under `mcp_servers:`:
 
 ```yaml
   chemdraw-bridge:
-    command: C:\Users\oscar\Documents\Connecteurs\chemdraw-bridge\.venv\Scripts\python.exe
+    command: C:\Users\YOU\Documents\Connecteurs\chemdraw-bridge\.venv\Scripts\python.exe
     args:
-      - C:\Users\oscar\Documents\Connecteurs\chemdraw-bridge\server.py
+      - C:\Users\YOU\Documents\Connecteurs\chemdraw-bridge\server.py
     env:
       CHEMDRAW_DIR: C:\Program Files\RevvitySignalsSoftware\ChemDrawApplications_x64
     timeout: 120
